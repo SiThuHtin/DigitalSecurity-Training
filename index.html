@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Awareness — Spot the Difference</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --ink: #1A1A1A;
+            --ink-soft: #555555;
+            --ink-faint: #888888;
+            --paper: #F7F6F2;
+            --white: #FFFFFF;
+            --border: #D8D6D0;
+            --surface-a: #EFEFEC;
+            --surface-b: #E4E2DC;
+            --mono: 'IBM Plex Mono', monospace;
+            --sans: 'DM Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 48px 24px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(24px, 4vw, 38px);
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .subtitle {
+            margin-top: 10px;
+            font-size: 15px;
+            color: var(--ink-soft);
+            font-weight: 300;
+        }
+
+        /* ── TASK BADGE ── */
+        .task-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--ink);
+            color: #fff;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .task-badge .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        /* ── EXAMPLE BLOCK ── */
+        .example {
+            max-width: 1100px;
+            margin: 0 auto 32px;
+        }
+
+        .example-label {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .col-headers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 4px;
+        }
+
+        .col-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 6px 6px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .col-badge.phish {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .col-badge.legit {
+            background: var(--ink-soft);
+            color: #fff;
+        }
+
+        .col-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        /* ── EMAIL CARDS ── */
+        .cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .email-card {
+            background: var(--white);
+            border-radius: 0 0 10px 10px;
+            border: 1.5px solid var(--border);
+            overflow: hidden;
+        }
+
+        .email-card.phish {
+            border-top: 3px solid var(--ink);
+        }
+
+        .email-card.legit {
+            border-top: 3px solid var(--ink-soft);
+        }
+
+        .email-chrome {
+            background: #F0EEE8;
+            padding: 10px 16px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chrome-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .chrome-dot:nth-child(1) {
+            background: #BBBBBB;
+        }
+
+        .chrome-dot:nth-child(2) {
+            background: #CCCCCC;
+        }
+
+        .chrome-dot:nth-child(3) {
+            background: #DDDDDD;
+        }
+
+        .chrome-label {
+            margin-left: 8px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: #888;
+            letter-spacing: 0.06em;
+        }
+
+        .email-meta {
+            padding: 16px 20px 0;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px solid #F0EEE8;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .meta-row:last-child {
+            border-bottom: none;
+        }
+
+        .meta-key {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+            min-width: 58px;
+            padding-top: 1px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .meta-val {
+            color: var(--ink);
+            flex: 1;
+        }
+
+        .meta-val.danger {
+            color: var(--ink);
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .meta-val.safe {
+            color: var(--ink-soft);
+            font-family: var(--mono);
+            font-size: 11.5px;
+        }
+
+        .meta-val.subject-phish {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .meta-val.subject-legit {
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .email-body {
+            padding: 16px 20px;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #333;
+            border-top: 1px solid #F0EEE8;
+            background: #FAFAF8;
+            min-height: 120px;
+        }
+
+        .email-body p {
+            margin-bottom: 8px;
+        }
+
+        .email-body .threat {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .email-body .cta-btn {
+            display: inline-block;
+            margin: 8px 0;
+            padding: 7px 16px;
+            background: var(--ink);
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: default;
+            text-decoration: none;
+        }
+
+        .email-body .cta-safe {
+            display: inline-block;
+            margin: 8px 0;
+            padding: 7px 16px;
+            background: var(--surface-a);
+            color: var(--ink-soft);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            cursor: default;
+            font-family: var(--mono);
+        }
+
+        .email-sig {
+            font-size: 12px;
+            color: #888;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        /* ── REVEAL SECTION ── */
+        .reveal-section {
+            max-width: 1100px;
+            margin: 20px auto 56px;
+        }
+
+        .reveal-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.2s, transform 0.1s;
+            letter-spacing: 0.01em;
+        }
+
+        .reveal-btn:hover {
+            background: #2d2d4e;
+        }
+
+        .reveal-btn:active {
+            transform: scale(0.99);
+        }
+
+        .reveal-btn .arrow {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .reveal-btn.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .reveal-btn .btn-sub {
+            font-size: 12px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: var(--mono);
+            margin-left: 4px;
+        }
+
+        /* ── FLAGS (hidden by default) ── */
+        .flags-wrap {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .flags-wrap.open {
+            max-height: 600px;
+            opacity: 1;
+        }
+
+        .flags-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .flags-box {
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+
+        .flags-box.red-box {
+            background: var(--surface-a);
+            border: 1px solid var(--border);
+        }
+
+        .flags-box.green-box {
+            background: var(--white);
+            border: 1px solid var(--border);
+        }
+
+        .flags-title {
+            font-family: var(--mono);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .flags-title.red {
+            color: var(--ink);
+        }
+
+        .flags-title.green {
+            color: var(--ink-soft);
+        }
+
+        .flag-item {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 7px;
+            color: var(--ink);
+        }
+
+        .flag-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .flag-icon {
+            font-size: 12px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            color: var(--ink-soft);
+        }
+
+        .flag-icon.x {
+            color: var(--ink);
+        }
+
+        .flag-icon.ok {
+            color: var(--ink-soft);
+        }
+
+        /* ── DIVIDER ── */
+        hr.divider {
+            max-width: 1100px;
+            margin: 0 auto 48px;
+            border: none;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ── CHEAT SHEET (also hidden) ── */
+        .cheatsheet-wrap {
+            max-width: 1100px;
+            margin: 0 auto 48px;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.6s ease, opacity 0.4s ease;
+        }
+
+        .cheatsheet-wrap.open {
+            max-height: 600px;
+            opacity: 1;
+        }
+
+        .cheatsheet h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.01em;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--ink);
+        }
+
+        .cheat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .cheat-card {
+            background: var(--white);
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .cheat-card:hover {
+            border-color: var(--ink);
+        }
+
+        .cheat-num {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 6px;
+        }
+
+        .cheat-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 5px;
+        }
+
+        .cheat-desc {
+            font-size: 12px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+        }
+
+        /* ── REVEAL ALL BTN ── */
+        .reveal-all-wrap {
+            max-width: 1100px;
+            margin: 0 auto 24px;
+            text-align: center;
+        }
+
+        .reveal-all-btn {
+            padding: 13px 36px;
+            background: transparent;
+            border: 2px solid var(--ink);
+            border-radius: 100px;
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .reveal-all-btn:hover {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        /* ── WARNING BAR ── */
+        .warning-bar {
+            max-width: 1100px;
+            margin: 0 auto 32px;
+            background: var(--ink);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
+
+        .warning-bar.show {
+            display: block;
+        }
+
+        .warning-bar span {
+            font-family: var(--mono);
+            font-weight: 600;
+        }
+
+        .page-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            font-family: var(--mono);
+            font-size: 11px;
+            color: #aaa;
+            letter-spacing: 0.06em;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 700px) {
+
+            .cards,
+            .col-headers,
+            .flags-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header">
+        <p class="eyebrow">Digital Security Training</p>
+        <h1>Phishing Awareness — Spot the Difference</h1>
+        <p class="subtitle">Look at each pair of emails. Which one is the attack?</p>
+        <div class="task-badge">
+            <div class="pulse"></div>
+            Discuss with your group — then reveal the answers below
+        </div>
+    </div>
+
+    <!-- ══════════════ EXAMPLE 1 ══════════════ -->
+    <div class="example">
+        <p class="example-label">Example 01 — IT account alert</p>
+        <div class="col-headers">
+            <div class="col-badge phish">
+                <div class="dot"></div> Email A
+            </div>
+            <div class="col-badge legit">
+                <div class="dot"></div> Email B
+            </div>
+        </div>
+        <div class="cards">
+            <div class="email-card phish">
+                <div class="email-chrome">
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <span class="chrome-label">inbox — mail client</span>
+                </div>
+                <div class="email-meta">
+                    <div class="meta-row"><span class="meta-key">From</span><span
+                            class="meta-val">it-support@company-helpdesk.net</span></div>
+                    <div class="meta-row"><span class="meta-key">To</span><span
+                            class="meta-val">you@yourcompany.com</span></div>
+                    <div class="meta-row"><span class="meta-key">Subject</span><span class="meta-val"
+                            style="font-weight:600;">⚠️ Urgent: Your account will be suspended in 24 hours</span></div>
+                </div>
+                <div class="email-body">
+                    <p>Dear User,</p>
+                    <p>We have detected <strong>unusual login activity</strong> on your corporate account. To avoid
+                        suspension, you must verify your identity immediately.</p>
+                    <p>Failure to act will permanently lock your account and all associated files.</p>
+                    <a class="cta-btn">🔗 Verify Now — company-verify.net</a>
+                    <div class="email-sig">IT Security Team | Company Helpdesk Support<br>This is an automated message.
+                        Do not reply.</div>
+                </div>
+            </div>
+
+            <div class="email-card legit">
+                <div class="email-chrome">
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <span class="chrome-label">inbox — mail client</span>
+                </div>
+                <div class="email-meta">
+                    <div class="meta-row"><span class="meta-key">From</span><span
+                            class="meta-val">it-support@yourcompany.com</span></div>
+                    <div class="meta-row"><span class="meta-key">To</span><span class="meta-val">John Smith</span></div>
+                    <div class="meta-row"><span class="meta-key">Subject</span><span class="meta-val"
+                            style="font-weight:500;">Action required: Verify your recent login activity</span></div>
+                </div>
+                <div class="email-body">
+                    <p>Hi John,</p>
+                    <p>We noticed a login from a new device on Monday 21 Apr at 09:14 AM (Bangkok, TH).</p>
+                    <p>If this was you, no action is needed. If you don't recognise this, reset your password via the
+                        intranet — do not click links in unexpected emails.</p>
+                    <a class="cta-safe">intranet.yourcompany.com/account/security</a>
+                    <div class="email-sig">IT Support Team — Your Company<br>Questions? Call ext. 1234 or
+                        helpdesk@yourcompany.com</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reveal-section">
+        <button class="reveal-btn" onclick="toggleReveal('r1', this)">
+            <span>Reveal answers for Example 1</span>
+            <span class="btn-sub">— discuss first!</span>
+            <span class="arrow">▼</span>
+        </button>
+        <div class="flags-wrap" id="r1">
+            <div class="flags-row">
+                <div class="flags-box red-box">
+                    <p class="flags-title red">⚑ Email A — Phishing (red flags)</p>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>Sender domain is
+                            <strong>company-helpdesk.net</strong> — not your real company</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>Link goes to
+                            <strong>company-verify.net</strong> — an unrelated external domain</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>"Permanently locked" — threat
+                            language designed to cause panic</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>Says "Dear User" — doesn't know your
+                            real name</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>No phone number or internal contact
+                            to verify with</span></div>
+                </div>
+                <div class="flags-box green-box">
+                    <p class="flags-title green">✓ Email B — Legitimate (trust signs)</p>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Sender is
+                            <strong>@yourcompany.com</strong> — exact company domain</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Link goes to the <strong>company
+                                intranet</strong> only</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Calm tone — says "no action needed"
+                            if it was you</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Addresses you by your real
+                            name</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Provides ext. 1234 and a real email
+                            to follow up</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ══════════════ EXAMPLE 2 ══════════════ -->
+    <div class="example">
+        <p class="example-label">Example 02 — HR payroll update</p>
+        <div class="col-headers">
+            <div class="col-badge phish">
+                <div class="dot"></div> Email A
+            </div>
+            <div class="col-badge legit">
+                <div class="dot"></div> Email B
+            </div>
+        </div>
+        <div class="cards">
+            <div class="email-card phish">
+                <div class="email-chrome">
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <span class="chrome-label">inbox — mail client</span>
+                </div>
+                <div class="email-meta">
+                    <div class="meta-row"><span class="meta-key">From</span><span
+                            class="meta-val">hr.payroll@company-hr-portal.com</span></div>
+                    <div class="meta-row"><span class="meta-key">To</span><span
+                            class="meta-val">you@yourcompany.com</span></div>
+                    <div class="meta-row"><span class="meta-key">Subject</span><span class="meta-val"
+                            style="font-weight:600;">Action required: Update your payroll bank details</span></div>
+                </div>
+                <div class="email-body">
+                    <p>Hi [Name],</p>
+                    <p>As part of our annual payroll system upgrade, all employees must re-enter their bank details
+                        <strong>by Friday</strong> to ensure uninterrupted salary payments.</p>
+                    <p>Failure to update may result in a delay to your next salary payment.</p>
+                    <a class="cta-btn">🔗 Update Details — company-staff-portal.net</a>
+                    <div class="email-sig">HR &amp; Payroll Team<br><em>Confidential: intended only for the named
+                            recipient.</em></div>
+                </div>
+            </div>
+
+            <div class="email-card legit">
+                <div class="email-chrome">
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <div class="chrome-dot"></div>
+                    <span class="chrome-label">inbox — mail client</span>
+                </div>
+                <div class="email-meta">
+                    <div class="meta-row"><span class="meta-key">From</span><span
+                            class="meta-val">hr@yourcompany.com</span></div>
+                    <div class="meta-row"><span class="meta-key">To</span><span class="meta-val">John Smith</span></div>
+                    <div class="meta-row"><span class="meta-key">Subject</span><span class="meta-val"
+                            style="font-weight:500;">Payroll system update — what you need to know</span></div>
+                </div>
+                <div class="email-body">
+                    <p>Hi John,</p>
+                    <p>We are upgrading our payroll system between 28–30 April. Your payslip portal may be temporarily
+                        unavailable during this time.</p>
+                    <p><strong>No action is required.</strong> Your salary will not be affected. To update bank details,
+                        always use the intranet — never click a link in an email.</p>
+                    <a class="cta-safe">intranet.yourcompany.com/hr/payroll</a>
+                    <div class="email-sig">HR &amp; Payroll Team — Your Company<br>Questions? hr@yourcompany.com or ext.
+                        2200</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reveal-section">
+        <button class="reveal-btn" onclick="toggleReveal('r2', this)">
+            <span>Reveal answers for Example 2</span>
+            <span class="btn-sub">— discuss first!</span>
+            <span class="arrow">▼</span>
+        </button>
+        <div class="flags-wrap" id="r2">
+            <div class="flags-row">
+                <div class="flags-box red-box">
+                    <p class="flags-title red">⚑ Email A — Phishing (red flags)</p>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>Sender domain is
+                            <strong>company-hr-portal.com</strong> — looks close, but it's fake</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>"By Friday" — artificial deadline to
+                            stop you thinking clearly</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>Salary threat creates financial
+                            anxiety to force action</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>"Confidential" footer is a social
+                            engineering trust trick</span></div>
+                    <div class="flag-item"><span class="flag-icon x">✕</span><span>No internal phone or email to verify
+                            the request</span></div>
+                </div>
+                <div class="flags-box green-box">
+                    <p class="flags-title green">✓ Email B — Legitimate (trust signs)</p>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Sender is
+                            <strong>@yourcompany.com</strong> — consistent with real HR team</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Explicitly says <strong>no action
+                                required</strong> — zero pressure</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Warns you not to click email links —
+                            real teams say this</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Directs you to the intranet, not an
+                            external site</span></div>
+                    <div class="flag-item"><span class="flag-icon ok">✓</span><span>Provides ext. 2200 and real HR email
+                            to follow up</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ══════════════ CHEAT SHEET (hidden) ══════════════ -->
+    <div class="reveal-all-wrap">
+        <button class="reveal-all-btn" id="revealAllBtn" onclick="revealAll()">
+            ▼ &nbsp; Show full summary &amp; cheat sheet
+        </button>
+    </div>
+
+    <div class="cheatsheet-wrap" id="cheatsheet">
+        <div class="cheatsheet">
+            <h2>5 signs of a phishing email</h2>
+            <div class="cheat-grid">
+                <div class="cheat-card">
+                    <p class="cheat-num">01 — SENDER DOMAIN</p>
+                    <p class="cheat-title">Check the actual email address</p>
+                    <p class="cheat-desc">Hover over the sender name. Does it match your company's exact domain? Any
+                        variation is suspicious.</p>
+                </div>
+                <div class="cheat-card">
+                    <p class="cheat-num">02 — URGENCY & THREATS</p>
+                    <p class="cheat-title">Pressure is a weapon</p>
+                    <p class="cheat-desc">Real IT and HR teams don't threaten to lock accounts or delay salaries to make
+                        you act without thinking.</p>
+                </div>
+                <div class="cheat-card">
+                    <p class="cheat-num">03 — LINKS</p>
+                    <p class="cheat-title">Hover before you click</p>
+                    <p class="cheat-desc">Hover over any link to see the real URL. Does it match your company domain
+                        exactly? If not, don't click.</p>
+                </div>
+                <div class="cheat-card">
+                    <p class="cheat-num">04 — GREETING</p>
+                    <p class="cheat-title">"Dear User" is a red flag</p>
+                    <p class="cheat-desc">Legitimate internal emails use your real name. Generic greetings signal a mass
+                        phishing campaign.</p>
+                </div>
+                <div class="cheat-card">
+                    <p class="cheat-num">05 — CONTACT INFO</p>
+                    <p class="cheat-title">Can you verify it?</p>
+                    <p class="cheat-desc">Real emails always include a phone extension or known internal email so you
+                        can confirm independently.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="warning-bar" id="warningBar">
+        <span>Rule #1:</span> When in doubt — don't click. Call or message the sender directly to verify.
+    </div>
+
+    <div class="page-footer">
+        Digital Security Training &nbsp;|&nbsp; Your Company IT Security Team
+    </div>
+
+    <script>
+        function toggleReveal(id, btn) {
+            const el = document.getElementById(id);
+            const isOpen = el.classList.contains('open');
+            el.classList.toggle('open', !isOpen);
+            btn.classList.toggle('open', !isOpen);
+            btn.querySelector('span:first-child').textContent = isOpen
+                ? 'Reveal answers for Example ' + (id === 'r1' ? '1' : '2')
+                : 'Hide answers for Example ' + (id === 'r1' ? '1' : '2');
+            btn.querySelector('.btn-sub').textContent = isOpen ? '— discuss first!' : '';
+        }
+
+        function revealAll() {
+            document.getElementById('cheatsheet').classList.add('open');
+            document.getElementById('warningBar').classList.add('show');
+            document.getElementById('revealAllBtn').style.display = 'none';
+            // Also open both flag sections if not already
+            ['r1', 'r2'].forEach(id => {
+                const el = document.getElementById(id);
+                const btn = el.closest('.reveal-section')?.querySelector('.reveal-btn');
+                if (!el.classList.contains('open')) {
+                    el.classList.add('open');
+                    if (btn) {
+                        btn.classList.add('open');
+                        btn.querySelector('span:first-child').textContent = 'Hide answers for Example ' + (id === 'r1' ? '1' : '2');
+                        btn.querySelector('.btn-sub').textContent = '';
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
